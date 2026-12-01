@@ -38,6 +38,31 @@ test_that("mod_checkout resolves cart items against the starterkit backend", {
 
             response <- httr::GET(df$accessUrl)
             expect_equal(httr::status_code(response), 200)
+
+            # the copy-paste fallback (ADR 0004: AnVIL's kiosk browser
+            # can't deliver a downloadHandler file) carries the same URL
+            expect_match(output$url_text, df$accessUrl, fixed = TRUE)
+            expect_match(output$url_text, obj$name, fixed = TRUE)
+        }
+    )
+})
+
+test_that("mod_checkout's url_text placeholder shows before resolving", {
+    .skip_unless_mock_deps_available()
+
+    process <- start_mock_drs_server(port = 4615)
+    withr::defer(stop_mock_drs_server(process))
+    base_url <- "http://127.0.0.1:4615"
+
+    shiny::testServer(
+        mod_checkout_server,
+        args = list(
+            cart_items = shiny::reactive(.EMPTY_CART),
+            backend = shiny::reactive("starterkit"),
+            base_url = shiny::reactive(base_url)
+        ),
+        {
+            expect_match(output$url_text, "Resolve cart")
         }
     )
 })

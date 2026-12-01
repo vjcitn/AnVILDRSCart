@@ -24,7 +24,9 @@ Resolves every item currently in the cart via
 for anvil items, the item's own stored \verb{drs://} URI) -- the only
 place this app calls \code{\link[=drs_resolve]{drs_resolve()}} (ADR 0001: no other module
 branches on backend). Renders the resolved access URLs as clickable
-links and offers a CSV manifest download for batch
-\code{wget}/\code{curl}-style fetching.
+links, as selectable plain text (for environments such as AnVIL's
+kiosk-mode browser where a \code{downloadHandler()} file download isn't
+deliverable to the user at all), and offers a CSV manifest download
+for batch \code{wget}/\code{curl}-style fetching where downloads do work.
 }
 \keyword{internal}

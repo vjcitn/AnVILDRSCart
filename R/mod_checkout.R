@@ -7,8 +7,10 @@
 #'   for anvil items, the item's own stored `drs://` URI) -- the only
 #'   place this app calls [drs_resolve()] (ADR 0001: no other module
 #'   branches on backend). Renders the resolved access URLs as clickable
-#'   links and offers a CSV manifest download for batch
-#'   `wget`/`curl`-style fetching.
+#'   links, as selectable plain text (for environments such as AnVIL's
+#'   kiosk-mode browser where a `downloadHandler()` file download isn't
+#'   deliverable to the user at all), and offers a CSV manifest download
+#'   for batch `wget`/`curl`-style fetching where downloads do work.
 #'
 #' @keywords internal
 NULL
@@ -19,7 +21,9 @@ mod_checkout_ui <- function(id) {
     shiny::tagList(
         shiny::actionButton(ns("resolve"), "Resolve cart", class = "btn-primary"),
         DT::DTOutput(ns("resolved_table")),
-        shiny::downloadButton(ns("download_manifest"), "Download manifest (CSV)")
+        shiny::downloadButton(ns("download_manifest"), "Download manifest (CSV)"),
+        shiny::tags$h5("Access URLs (select and copy for local use)"),
+        shiny::verbatimTextOutput(ns("url_text"))
     )
 }
 
@@ -31,10 +35,13 @@ mod_checkout_ui <- function(id) {
 #' @param backend,base_url `reactive`s, as elsewhere in the app.
 mod_checkout_server <- function(id, cart_items, backend, base_url) {
     shiny::moduleServer(id, function(input, output, session) {
-        resolved <- shiny::eventReactive(input$resolve, {
+        resolved <- shiny::reactiveVal(.EMPTY_RESOLVED)
+
+        shiny::observeEvent(input$resolve, {
             items <- cart_items()
             if (!nrow(items)) {
-                return(.EMPTY_RESOLVED)
+                resolved(.EMPTY_RESOLVED)
+                return(invisible(NULL))
             }
             rows <- lapply(seq_len(nrow(items)), function(i) {
                 row <- items[i, , drop = FALSE]
@@ -59,7 +66,7 @@ mod_checkout_server <- function(id, cart_items, backend, base_url) {
                     as.data.frame(result, stringsAsFactors = FALSE)
                 }
             })
-            do.call(rbind, rows)
+            resolved(do.call(rbind, rows))
         })
 
         output$resolved_table <- DT::renderDT({
@@ -80,6 +87,16 @@ mod_checkout_server <- function(id, cart_items, backend, base_url) {
                 utils::write.csv(resolved(), file, row.names = FALSE)
             }
         )
+
+        output$url_text <- shiny::renderText({
+            df <- resolved()
+            if (!nrow(df)) {
+                return("(click \"Resolve cart\" to populate this list)")
+            }
+            label <- ifelse(is.na(df$name) | !nzchar(df$name), df$id, df$name)
+            url <- ifelse(is.na(df$accessUrl), "(resolution failed)", df$accessUrl)
+            paste(sprintf("%s\t%s", label, url), collapse = "\n")
+        })
 
         invisible(NULL)
     })

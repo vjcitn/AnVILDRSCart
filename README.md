@@ -39,6 +39,14 @@ download from a `127.0.0.1` dev server, not an app bug (the identical
 request succeeded cleanly in a clean headless-Chrome test). The same
 download works fine via RStudio's Viewer.
 
+On AnVIL, the app is presented inside a spawned, kiosk-mode Chrome that
+cannot deliver file downloads to the user at all, so the manifest
+download button is unusable there. The Checkout tab also renders each
+resolved item's access URL as selectable plain text (below the manifest
+download button), which the user can copy and use locally (e.g. with
+`curl`/`wget`) regardless of whether the surrounding browser can save
+files.
+
 ## Development
 
 ```r
