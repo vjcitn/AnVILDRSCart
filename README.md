@@ -29,6 +29,16 @@ Launch the app with:
 AnVILDRSCart::run_cart_app()
 ```
 
+Run this from RStudio (so it opens in the Viewer pane), not by launching
+an external browser against it. The "Download manifest (CSV)" button on
+the Checkout tab is a standard `shiny::downloadHandler()`; on at least
+one managed/institutional Mac setup, downloading it in an external
+browser (Chrome) failed with a generic "Unknown server error" — almost
+certainly browser extension or endpoint-security interference with a
+download from a `127.0.0.1` dev server, not an app bug (the identical
+request succeeded cleanly in a clean headless-Chrome test). The same
+download works fine via RStudio's Viewer.
+
 ## Development
 
 ```r
