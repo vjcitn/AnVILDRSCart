@@ -1,0 +1,30 @@
+Package: AnVILDRSCart
+Title: A DRS Shopping Cart for AnVIL and GA4GH Starter Kit DRS Servers
+Version: 0.0.1
+Authors@R: person("Vince", "Carey", , "stvjc@channing.harvard.edu", c("aut", "cre"))
+Description: Provides a backend-agnostic client for the GA4GH Data Repository
+  Service (DRS) protocol, resolving object metadata and access URLs against
+  either a generic DRS server (such as the ga4gh-starter-kit-drs reference
+  implementation) or the Broad DRS Hub used by AnVIL (via AnVILGCP::drs_hub).
+  A Shiny application built on these resolvers lets a user browse a catalog
+  of DRS objects, collect them in a cart, and resolve/download the full cart
+  at checkout.
+License: Artistic-2.0
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports:
+  httr,
+  jsonlite,
+  tibble
+Suggests:
+  AnVILGCP,
+  callr,
+  plumber,
+  testthat (>= 3.0.0),
+  withr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Collate:
+  'drs_client.R'
+  'mock_server.R'
+Config/roxygen2/version: 8.1.1
