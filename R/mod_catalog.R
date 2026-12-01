@@ -7,10 +7,13 @@
 #'   probed via [drs_get_object()]; a leaf row offers "Add to cart"
 #'   directly, a bundle row hands off to [mod_bundle_picker_server()]
 #'   for recursive drill-down (ADR 0002/0004). Under `backend = "anvil"`,
-#'   there is no cheap metadata-only probe (`AnVILGCP::drs_hub()`
+#'   there is no cheap metadata-only DRS probe (`AnVILGCP::drs_hub()`
 #'   performs full resolution in one step, and AnVIL DRS ids are not
 #'   bundles in practice), so rows can be added to the cart directly;
-#'   their name/size become known only at checkout.
+#'   name/size come along for free from the workspace's `anvil_file`
+#'   table (see `.anvil_catalog()` in `catalog-data`) rather than from a
+#'   DRS call, and the access URL/bucket path become known only at
+#'   checkout.
 #'
 #' @keywords internal
 NULL
@@ -40,7 +43,7 @@ mod_catalog_server <- function(id, backend, base_url, on_add_to_cart) {
             if (identical(backend(), "starterkit")) {
                 .STARTERKIT_SEED_CATALOG
             } else {
-                .ANVIL_SEED_CATALOG
+                .anvil_catalog()
             }
         })
 
@@ -69,7 +72,10 @@ mod_catalog_server <- function(id, backend, base_url, on_add_to_cart) {
                     stringsAsFactors = FALSE
                 )
             } else {
-                data.frame(uri = cat_df$uri, stringsAsFactors = FALSE)
+                data.frame(
+                    uri = cat_df$uri, name = cat_df$name, size = cat_df$size,
+                    stringsAsFactors = FALSE
+                )
             }
             DT::datatable(display_cols, selection = "single", rownames = FALSE)
         })
@@ -89,8 +95,11 @@ mod_catalog_server <- function(id, backend, base_url, on_add_to_cart) {
                 return(NULL)
             }
             if (!identical(backend(), "starterkit")) {
+                has_name <- !is.na(row$name) && nzchar(row$name)
                 return(shiny::tagList(
+                    if (has_name) shiny::tags$p(shiny::tags$strong(row$name)),
                     shiny::tags$p(shiny::tags$code(row$uri)),
+                    if (!is.na(row$size)) shiny::tags$p(sprintf("%s bytes", row$size)),
                     shiny::actionButton(ns("add_anvil_row"), "Add to cart", class = "btn-primary btn-sm")
                 ))
             }

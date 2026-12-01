@@ -116,7 +116,8 @@ run_cart_app <- function() {
     on_add_to_cart <- function(object_or_row) {
         if (is.data.frame(object_or_row)) {
             cart$add_item(
-                id = object_or_row$uri, name = NA_character_, size = NA_real_,
+                id = object_or_row$uri, name = object_or_row$name,
+                size = object_or_row$size,
                 backend = "anvil", uri = object_or_row$uri
             )
         } else {

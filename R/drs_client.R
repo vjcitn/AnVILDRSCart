@@ -176,7 +176,16 @@ drs_bundle_contents <- function(object) {
 #'   `backend = "anvil"`.
 #'
 #' @return `drs_resolve()` returns a one-row `tibble` with columns `id`,
-#'   `name`, `size`, `accessUrl`, `backend`.
+#'   `name`, `size`, `accessUrl`, `backend`, `bucket`, `gsName`,
+#'   `billingProject`. The last three are only populated for
+#'   `backend = "anvil"`: `bucket`/`gsName` are the GCS bucket and object
+#'   path underlying `drs_hub()`'s signed `accessUrl` (usable with
+#'   `gsutil cp`, e.g. for large/requester-pays objects where a plain
+#'   signed-URL fetch is impractical), and `billingProject` is the
+#'   current workspace's billing project (`AnVILGCP::avworkspace_namespace()`),
+#'   required as `gsutil`'s `-u`/payer argument for requester-pays
+#'   buckets. They are `NA` for `backend = "starterkit"`, which has no
+#'   GCS bucket of its own.
 #'
 #' @export
 drs_resolve <- function(id, base_url = NULL, backend = c("starterkit", "anvil"),
@@ -191,7 +200,9 @@ drs_resolve <- function(id, base_url = NULL, backend = c("starterkit", "anvil"),
         access_url <- drs_resolve_access(object, base_url)
         return(tibble(
             id = object$id, name = object$name, size = as.numeric(object$size),
-            accessUrl = access_url, backend = "starterkit"
+            accessUrl = access_url, backend = "starterkit",
+            bucket = NA_character_, gsName = NA_character_,
+            billingProject = NA_character_
         ))
     }
     if (is.null(uri)) {
@@ -202,9 +213,15 @@ drs_resolve <- function(id, base_url = NULL, backend = c("starterkit", "anvil"),
             call. = FALSE)
     }
     resolved <- AnVILGCP::drs_hub(uri)
+    billing_project <- tryCatch(
+        AnVILGCP::avworkspace_namespace(),
+        error = function(e) NA_character_
+    )
     tibble(
         id = id, name = resolved$fileName, size = as.numeric(resolved$size),
-        accessUrl = resolved$accessUrl, backend = "anvil"
+        accessUrl = resolved$accessUrl, backend = "anvil",
+        bucket = resolved$bucket, gsName = resolved$name,
+        billingProject = billing_project
     )
 }
 

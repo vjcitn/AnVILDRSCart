@@ -27,9 +27,12 @@ table. Under \code{backend = "starterkit"}, each row's metadata is
 probed via \code{\link[=drs_get_object]{drs_get_object()}}; a leaf row offers "Add to cart"
 directly, a bundle row hands off to \code{\link[=mod_bundle_picker_server]{mod_bundle_picker_server()}}
 for recursive drill-down (ADR 0002/0004). Under \code{backend = "anvil"},
-there is no cheap metadata-only probe (\code{AnVILGCP::drs_hub()}
+there is no cheap metadata-only DRS probe (\code{AnVILGCP::drs_hub()}
 performs full resolution in one step, and AnVIL DRS ids are not
 bundles in practice), so rows can be added to the cart directly;
-their name/size become known only at checkout.
+name/size come along for free from the workspace's \code{anvil_file}
+table (see \code{.anvil_catalog()} in \code{catalog-data}) rather than from a
+DRS call, and the access URL/bucket path become known only at
+checkout.
 }
 \keyword{internal}

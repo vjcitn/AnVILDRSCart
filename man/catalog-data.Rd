@@ -2,14 +2,28 @@
 % Please edit documentation in R/catalog_data.R
 \name{catalog-data}
 \alias{catalog-data}
+\alias{.anvil_catalog}
 \title{Seed catalogs for the shopping-cart app}
+\usage{
+.anvil_catalog()
+}
 \description{
 Small, hardcoded seed catalogs used to populate the
 catalog browser on app start. The \code{starterkit} catalog uses the two
 GA4GH starter-kit quickstart ids this package's tests already
 exercise (one leaf object, one nested bundle; see ADR 0002/0005).
-The \code{anvil} catalog reuses the example \verb{drs://} URIs documented in
-\code{AnVILGCP::drs_hub()}'s own \verb{@examples}, rather than inventing new
-ones.
+The \code{anvil} catalog is normally the current Terra/AnVIL workspace's
+own \code{anvil_file} data table (\code{AnVILGCP::avtable("anvil_file")}'s
+\code{pfb:drs_uri}/\code{pfb:file_name}/\code{pfb:file_size} columns, as surfaced
+by \code{AnVIL::avtables()}); the hardcoded URIs here (the same examples
+documented in \code{AnVILGCP::drs_hub()}'s own \verb{@examples}) are only a
+fallback for when no live workspace is reachable (e.g. local
+development).
+
+\code{.anvil_catalog()} returns the live workspace's
+\code{anvil_file} table (as \code{uri}/\code{name}/\code{size}) when a Terra/AnVIL
+workspace is reachable, falling back to \code{.ANVIL_SEED_CATALOG}
+otherwise (no \code{AnVILGCP}, no workspace namespace, or the table pull
+itself fails).
 }
 \keyword{internal}

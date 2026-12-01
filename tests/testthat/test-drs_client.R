@@ -143,8 +143,15 @@ test_that("drs_resolve end-to-end returns a consistent tibble for backend = 'sta
 
     expect_s3_class(result, "tbl_df")
     expect_equal(nrow(result), 1L)
-    expect_setequal(names(result), c("id", "name", "size", "accessUrl", "backend"))
+    expect_setequal(
+        names(result),
+        c(
+            "id", "name", "size", "accessUrl", "backend",
+            "bucket", "gsName", "billingProject"
+        )
+    )
     expect_equal(result$backend, "starterkit")
+    expect_true(is.na(result$bucket))
     expect_match(result$accessUrl, "^http://localhost:4500/ga4gh/drs/v1/stream/")
 })
 
@@ -179,9 +186,10 @@ test_that("drs_resolve dispatches to AnVILGCP::drs_hub() for backend = 'anvil'",
                 timeUpdated = "2026-01-01T00:00:00Z",
                 timeCreated = "2026-01-01T00:00:00Z",
                 bucket = "mocked-bucket",
-                name = "mocked-file.json"
+                name = "mocked/object/path/mocked-file.json"
             )
         },
+        avworkspace_namespace = function(...) "mocked-billing-project",
         .package = "AnVILGCP"
     )
 
@@ -195,10 +203,21 @@ test_that("drs_resolve dispatches to AnVILGCP::drs_hub() for backend = 'anvil'",
 
     expect_s3_class(result, "tbl_df")
     expect_equal(nrow(result), 1L)
-    expect_setequal(names(result), c("id", "name", "size", "accessUrl", "backend"))
+    expect_setequal(
+        names(result),
+        c(
+            "id", "name", "size", "accessUrl", "backend",
+            "bucket", "gsName", "billingProject"
+        )
+    )
     expect_equal(result$id, "v2_b3b815c7-b012-37b8-9866-1cb44b597924")
     expect_equal(result$name, "mocked-file.json")
     expect_equal(result$size, 12345)
     expect_equal(result$accessUrl, "https://storage.googleapis.com/mocked/signed-url")
     expect_equal(result$backend, "anvil")
+
+    # bucket/gsName/billingProject power the gsutil fallback in mod_checkout
+    expect_equal(result$bucket, "mocked-bucket")
+    expect_equal(result$gsName, "mocked/object/path/mocked-file.json")
+    expect_equal(result$billingProject, "mocked-billing-project")
 })

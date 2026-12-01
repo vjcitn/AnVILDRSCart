@@ -67,6 +67,50 @@ test_that("mod_checkout's url_text placeholder shows before resolving", {
     )
 })
 
+test_that("mod_checkout's url_text includes a gsutil line for anvil items", {
+    skip_if_not_installed("AnVILGCP")
+
+    testthat::local_mocked_bindings(
+        drs_hub = function(source) {
+            tibble::tibble(
+                drs = source, fileName = "anvil-file.bam", size = 999L,
+                accessUrl = "https://storage.googleapis.com/mocked/signed-url",
+                timeUpdated = "2026-01-01T00:00:00Z",
+                timeCreated = "2026-01-01T00:00:00Z",
+                bucket = "mocked-bucket", name = "path/to/anvil-file.bam"
+            )
+        },
+        avworkspace_namespace = function(...) "mocked-billing-project",
+        .package = "AnVILGCP"
+    )
+
+    cart_df <- data.frame(
+        id = "drs://drs.anv0:v2_a", name = NA_character_, size = NA_real_,
+        backend = "anvil", uri = "drs://drs.anv0:v2_a",
+        stringsAsFactors = FALSE
+    )
+
+    shiny::testServer(
+        mod_checkout_server,
+        args = list(
+            cart_items = shiny::reactive(cart_df),
+            backend = shiny::reactive("anvil"),
+            base_url = shiny::reactive(NA_character_)
+        ),
+        {
+            session$setInputs(resolve = 1)
+            df <- resolved()
+            expect_equal(df$bucket, "mocked-bucket")
+
+            expect_match(
+                output$url_text,
+                "gsutil -u mocked-billing-project cp gs://mocked-bucket/path/to/anvil-file.bam .",
+                fixed = TRUE
+            )
+        }
+    )
+})
+
 test_that("mod_checkout falls back gracefully when resolution fails", {
     .skip_unless_mock_deps_available()
 

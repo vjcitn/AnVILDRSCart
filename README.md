@@ -47,6 +47,21 @@ download button), which the user can copy and use locally (e.g. with
 `curl`/`wget`) regardless of whether the surrounding browser can save
 files.
 
+On a real AnVIL workspace, the "anvil" catalog source is populated from
+the current workspace's own `anvil_file` data table
+(`AnVILGCP::avtable("anvil_file")`'s `pfb:drs_uri`/`pfb:file_name`/
+`pfb:file_size` columns -- the same table `AnVIL::avtables()` lists),
+falling back to a few hardcoded example `drs://` URIs when no workspace
+is reachable (e.g. local development). Each anvil item's resolved
+access URL comes from `AnVILGCP::drs_hub()` as a signed URL, but the
+Checkout tab's plain-text panel also includes the underlying GCS
+`bucket`/object path as a ready-to-run `gsutil -u <billing project> cp
+gs://<bucket>/<name> .` line -- the billing project is read
+automatically from the current workspace
+(`AnVILGCP::avworkspace_namespace()`) -- for cases (e.g. large files or
+requester-pays buckets) where `gsutil cp` is preferable to fetching the
+signed URL directly.
+
 ## Development
 
 ```r

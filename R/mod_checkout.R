@@ -10,7 +10,10 @@
 #'   links, as selectable plain text (for environments such as AnVIL's
 #'   kiosk-mode browser where a `downloadHandler()` file download isn't
 #'   deliverable to the user at all), and offers a CSV manifest download
-#'   for batch `wget`/`curl`-style fetching where downloads do work.
+#'   for batch `wget`/`curl`-style fetching where downloads do work. For
+#'   anvil items, also includes a ready-to-run `gsutil -u <billing
+#'   project> cp gs://<bucket>/<name> .` line, usable instead of the
+#'   signed `accessUrl` (e.g. for requester-pays buckets).
 #'
 #' @keywords internal
 NULL
@@ -60,7 +63,8 @@ mod_checkout_server <- function(id, cart_items, backend, base_url) {
                     data.frame(
                         id = row$id, name = row$name, size = row$size,
                         accessUrl = NA_character_, backend = row$backend,
-                        stringsAsFactors = FALSE
+                        bucket = NA_character_, gsName = NA_character_,
+                        billingProject = NA_character_, stringsAsFactors = FALSE
                     )
                 } else {
                     as.data.frame(result, stringsAsFactors = FALSE)
@@ -95,7 +99,22 @@ mod_checkout_server <- function(id, cart_items, backend, base_url) {
             }
             label <- ifelse(is.na(df$name) | !nzchar(df$name), df$id, df$name)
             url <- ifelse(is.na(df$accessUrl), "(resolution failed)", df$accessUrl)
-            paste(sprintf("%s\t%s", label, url), collapse = "\n")
+            lines <- sprintf("%s\t%s", label, url)
+
+            has_gs <- !is.na(df$bucket) & nzchar(df$bucket) &
+                !is.na(df$gsName) & nzchar(df$gsName)
+            if (any(has_gs)) {
+                project <- ifelse(
+                    is.na(df$billingProject) | !nzchar(df$billingProject),
+                    "<billing-project>", df$billingProject
+                )
+                gs_line <- sprintf(
+                    "\tgsutil -u %s cp gs://%s/%s .", project, df$bucket, df$gsName
+                )
+                lines <- ifelse(has_gs, paste0(lines, gs_line), lines)
+            }
+
+            paste(lines, collapse = "\n")
         })
 
         invisible(NULL)
@@ -104,5 +123,7 @@ mod_checkout_server <- function(id, cart_items, backend, base_url) {
 
 .EMPTY_RESOLVED <- data.frame(
     id = character(0), name = character(0), size = numeric(0),
-    accessUrl = character(0), backend = character(0), stringsAsFactors = FALSE
+    accessUrl = character(0), backend = character(0),
+    bucket = character(0), gsName = character(0),
+    billingProject = character(0), stringsAsFactors = FALSE
 )
