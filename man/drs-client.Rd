@@ -78,7 +78,7 @@ only when \code{backend = "anvil"} in \code{\link[=drs_resolve]{drs_resolve()}}.
 \code{drs_is_bundle()} reports whether an object (as returned by
 \code{\link[=drs_get_object]{drs_get_object()}}) is a DRS bundle: it has a \code{contents} element
 (listing child objects) rather than \code{access_methods} (direct bytes).
-Bundles cannot be resolved to an access URL directly — the cart UI
+Bundles cannot be resolved to an access URL directly -- the cart UI
 should let the user drill into a bundle's children instead of offering
 it for immediate download.
 

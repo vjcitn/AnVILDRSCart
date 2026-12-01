@@ -6,6 +6,7 @@ export(drs_get_object)
 export(drs_is_bundle)
 export(drs_resolve)
 export(drs_resolve_access)
+export(run_cart_app)
 export(start_mock_drs_server)
 export(stop_mock_drs_server)
 importFrom(httr,

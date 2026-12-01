@@ -123,7 +123,7 @@ drs_resolve_access <- function(object, base_url, type = "https") {
 #' @description `drs_is_bundle()` reports whether an object (as returned by
 #'   [drs_get_object()]) is a DRS bundle: it has a `contents` element
 #'   (listing child objects) rather than `access_methods` (direct bytes).
-#'   Bundles cannot be resolved to an access URL directly — the cart UI
+#'   Bundles cannot be resolved to an access URL directly -- the cart UI
 #'   should let the user drill into a bundle's children instead of offering
 #'   it for immediate download.
 #'

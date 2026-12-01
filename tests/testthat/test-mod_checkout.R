@@ -1,0 +1,72 @@
+# Headless shiny::testServer() test for mod_checkout, exercised against
+# the ADR 0005 in-process mock server so it needs no Docker.
+
+.skip_unless_mock_deps_available <- function() {
+    testthat::skip_if_not_installed("plumber")
+    testthat::skip_if_not_installed("callr")
+}
+
+.phenopacket_id <- "1a570e4e-2489-4218-9333-f65549495872"
+
+test_that("mod_checkout resolves cart items against the starterkit backend", {
+    .skip_unless_mock_deps_available()
+
+    process <- start_mock_drs_server(port = 4613)
+    withr::defer(stop_mock_drs_server(process))
+    base_url <- "http://127.0.0.1:4613"
+
+    obj <- drs_get_object(.phenopacket_id, base_url)
+    cart_df <- data.frame(
+        id = obj$id, name = obj$name, size = obj$size,
+        backend = "starterkit", uri = NA_character_,
+        stringsAsFactors = FALSE
+    )
+
+    shiny::testServer(
+        mod_checkout_server,
+        args = list(
+            cart_items = shiny::reactive(cart_df),
+            backend = shiny::reactive("starterkit"),
+            base_url = shiny::reactive(base_url)
+        ),
+        {
+            session$setInputs(resolve = 1)
+            df <- resolved()
+            expect_equal(nrow(df), 1L)
+            expect_equal(df$id, obj$id)
+            expect_false(is.na(df$accessUrl))
+
+            response <- httr::GET(df$accessUrl)
+            expect_equal(httr::status_code(response), 200)
+        }
+    )
+})
+
+test_that("mod_checkout falls back gracefully when resolution fails", {
+    .skip_unless_mock_deps_available()
+
+    process <- start_mock_drs_server(port = 4614)
+    withr::defer(stop_mock_drs_server(process))
+    base_url <- "http://127.0.0.1:4614"
+
+    cart_df <- data.frame(
+        id = "not-a-real-id", name = NA_character_, size = NA_real_,
+        backend = "starterkit", uri = NA_character_,
+        stringsAsFactors = FALSE
+    )
+
+    shiny::testServer(
+        mod_checkout_server,
+        args = list(
+            cart_items = shiny::reactive(cart_df),
+            backend = shiny::reactive("starterkit"),
+            base_url = shiny::reactive(base_url)
+        ),
+        {
+            session$setInputs(resolve = 1)
+            df <- resolved()
+            expect_equal(nrow(df), 1L)
+            expect_true(is.na(df$accessUrl))
+        }
+    )
+})

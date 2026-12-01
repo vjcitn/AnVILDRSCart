@@ -2,9 +2,9 @@
 
 ## Status
 
-Proposed — not yet implemented. This record exists to fix the plan and
-success conditions *before* writing app code, per ADR 0001/0002's
-constraints.
+Accepted, implemented. The plan and success conditions below were fixed
+*before* writing app code, per ADR 0001/0002's constraints, and
+approved for implementation on 2026-12-01.
 
 ## Context
 

@@ -13,12 +13,17 @@ License: Artistic-2.0
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports:
+  DT,
   httr,
   jsonlite,
-  tibble
+  shiny,
+  stats,
+  tibble,
+  utils
 Suggests:
   AnVILGCP,
   callr,
+  GCPtools,
   plumber,
   testthat (>= 3.0.0),
   withr
@@ -27,4 +32,10 @@ Roxygen: list(markdown = TRUE)
 Collate:
   'drs_client.R'
   'mock_server.R'
+  'catalog_data.R'
+  'mod_bundle_picker.R'
+  'mod_catalog.R'
+  'mod_cart.R'
+  'mod_checkout.R'
+  'app.R'
 Config/roxygen2/version: 8.1.1
