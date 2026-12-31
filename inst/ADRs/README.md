@@ -14,4 +14,4 @@ conditions under which it should be considered successful (or revisited).
 | [0006](0006-anvil-catalog-columns.md) | AnVIL catalog metadata and column selection | Accepted |
 | [0007](0007-retrieval-script.md) | Signed URLs and the retrieval script | Accepted |
 | [0008](0008-transfer-support.md) | Transfer support, verification, and interruption | Proposed |
-| [0009](0009-ranged-queries.md) | Ranged query support | Proposed |
+| [0009](0009-ranged-queries.md) | Ranged query support | Accepted |

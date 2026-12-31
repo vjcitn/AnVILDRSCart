@@ -2,8 +2,8 @@
 
 ## Status
 
-Proposed (2026-12-31). `drs_query_range()` is implemented for BAM and VCF,
-and confirmed for VCF in an AnVIL workspace. CRAM and app support are not
+Accepted (2026-12-31). `drs_query_range()` is implemented for BAM and VCF,
+and confirmed for both in AnVIL workspaces. CRAM and app support are not
 started.
 
 ## Context
@@ -30,8 +30,13 @@ Genomes VCF, with DRS resolution simulated; each query took 3 to 5 seconds.
 In the AnVIL 1000 Genomes workspace, with real signed URLs from
 `drs_hub()`, a 10 kb region of chromosome 22 was read from a
 tabix-indexed VCF: 271 variants in 3202 samples. That workspace appears to
-have no BAM files, so BAM has not been tried with signed URLs, nor has
-CRAM.
+have no BAM files.
+
+In the AnVIL HPRC workspace, a 1 kb region of chromosome 20 was read from
+a BAM in the same way. It returned one alignment, 3.9 Mb long: the file
+holds assembled contigs aligned to a reference, not sequencing reads.
+
+CRAM has not been tried.
 
 ## Decision
 
@@ -69,6 +74,8 @@ App support comes later, once the function has proved itself.
 
 - Ranged reads still transfer data and may still be billed. Many
   scattered ranges can cost more time than copying the file.
+- Whole records are returned, so a small range can bring back very long
+  alignments, as in the HPRC test.
 - The function works in scripts and notebooks as well as in the app.
 - Reference assembly matters: the same coordinates mean different places
   in GRCh38 and CHM13. The `reference_assembly` metadata of ADR 0006
