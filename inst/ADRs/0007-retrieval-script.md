@@ -4,6 +4,12 @@
 
 Accepted (2026-12-31). Implemented and confirmed working in an AnVIL workspace.
 
+Amended (2026-12-31): the script now uses `gcloud storage cp
+--billing-project` in place of `gsutil -u ... cp`. Google has announced
+that `gsutil` will leave the default Google Cloud CLI installation after
+March 2027. The `gsutil` script was confirmed in the 1000 Genomes and HPRC
+workspaces; the `gcloud storage` script awaits trial on AnVIL.
+
 ## Context
 
 `AnVILGCP::drs_hub()` returns a signed `accessUrl` along with the
@@ -11,8 +17,9 @@ Accepted (2026-12-31). Implemented and confirmed working in an AnVIL workspace.
 
 - The signed URL works with any HTTP client and needs no Google
   credentials, but it expires.
-- `gsutil cp` on the bucket path does not expire, but needs credentials
-  and, for requester-pays buckets, a paying project (`-u`).
+- `gcloud storage cp` on the bucket path does not expire, but needs
+  credentials and, for requester-pays buckets, a paying project
+  (`--billing-project`).
 
 Checkout had been putting both on one line of a text panel, so a command
 could not be copied without also picking up a file name and a long URL.
@@ -27,7 +34,7 @@ only route.
   shown in its own panel, holding nothing but the script, and offered by
   a **Download retrieval script** button (`drs_cart_retrieve.sh`) beside
   the manifest button.
-- Items with a bucket path use `gsutil -u`; others use `curl` on the
+- Items with a bucket path use `gcloud storage cp`; others use `curl` on the
   access URL.
 - The paying project is a `BILLING_PROJECT` variable at the top of the
   script. It defaults to `AnVILGCP::avworkspace_namespace()` and can be

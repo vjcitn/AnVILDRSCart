@@ -180,10 +180,10 @@ drs_bundle_contents <- function(object) {
 #'   `billingProject`. The last three are only populated for
 #'   `backend = "anvil"`: `bucket`/`gsName` are the GCS bucket and object
 #'   path underlying `drs_hub()`'s signed `accessUrl` (usable with
-#'   `gsutil cp`, e.g. for large/requester-pays objects where a plain
+#'   `gcloud storage cp`, e.g. for large/requester-pays objects where a plain
 #'   signed-URL fetch is impractical), and `billingProject` is the
 #'   current workspace's billing project (`AnVILGCP::avworkspace_namespace()`),
-#'   required as `gsutil`'s `-u`/payer argument for requester-pays
+#'   required as the `--billing-project` argument for requester-pays
 #'   buckets. They are `NA` for `backend = "starterkit"`, which has no
 #'   GCS bucket of its own.
 #'

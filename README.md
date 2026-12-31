@@ -62,7 +62,7 @@ file format, ...) adds it to the Catalog table.
 
 After "Resolve cart", the Checkout tab shows a bash retrieval script for
 the whole cart, separate from the signed access URLs, and offers it as a
-download. AnVIL items are fetched with `gsutil -u`, billed to the
+download. AnVIL items are fetched with `gcloud storage cp`, billed to the
 current workspace's project (`AnVILGCP::avworkspace_namespace()`). To
 bill another project, set `BILLING_PROJECT` when running it:
 

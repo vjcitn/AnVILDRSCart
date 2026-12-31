@@ -216,7 +216,7 @@ test_that("drs_resolve dispatches to AnVILGCP::drs_hub() for backend = 'anvil'",
     expect_equal(result$accessUrl, "https://storage.googleapis.com/mocked/signed-url")
     expect_equal(result$backend, "anvil")
 
-    # bucket/gsName/billingProject power the gsutil fallback in mod_checkout
+    # bucket/gsName/billingProject power the retrieval script in mod_checkout
     expect_equal(result$bucket, "mocked-bucket")
     expect_equal(result$gsName, "mocked/object/path/mocked-file.json")
     expect_equal(result$billingProject, "mocked-billing-project")

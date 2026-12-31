@@ -68,7 +68,7 @@ test_that("mod_checkout's url_text placeholder shows before resolving", {
     )
 })
 
-test_that("mod_checkout's script holds the gsutil command for anvil items", {
+test_that("mod_checkout's script holds the gcloud command for anvil items", {
     skip_if_not_installed("AnVILGCP")
 
     testthat::local_mocked_bindings(
@@ -105,11 +105,11 @@ test_that("mod_checkout's script holds the gsutil command for anvil items", {
 
             expect_match(
                 output$script_text,
-                "cp 'gs://mocked-bucket/path/to/anvil-file.bam' './anvil-file.bam'",
+                "--billing-project=\"$BILLING_PROJECT\" 'gs://mocked-bucket/path/to/anvil-file.bam' './anvil-file.bam'",
                 fixed = TRUE
             )
             expect_match(output$script_text, "mocked-billing-project", fixed = TRUE)
-            expect_no_match(output$url_text, "gsutil")
+            expect_no_match(output$url_text, "gcloud")
             expect_equal(
                 readLines(output$download_script),
                 strsplit(output$script_text, "\n")[[1]]

@@ -28,13 +28,20 @@ A 3.0 GiB public file was copied with `gsutil cp`, started by
   `<name>_.gstmp`, 40 MB at the time of the kill.
 - Repeating the same command resumed from the partial file.
 
+`gsutil` will leave the default Google Cloud CLI installation after March
+2027, so the test was repeated with `gcloud storage cp` (SDK 458.0.1). It
+also stopped when killed, left only `<name>_.gstmp`, and resumed when
+rerun. One difference matters: the partial file is given nearly its full
+size at once (3050 MB, with about 63 MB on disk), so **file size does not
+measure progress**.
+
 This has not been tried on an AnVIL machine or a requester-pays bucket.
 
 ## Decision
 
 **Transfer**
 
-- Run `gsutil` as a background process through `processx`, one file at a
+- Run `gcloud storage cp` as a background process through `processx`, one file at a
   time, polled by the app. `processx` becomes a dependency.
 - Reuse the bucket path, billing project and unique local names of ADR
   0007, so that the button and the script fetch the same files.
@@ -61,8 +68,9 @@ This has not been tried on an AnVIL machine or a requester-pays bucket.
 
 **Verification after finishing**
 
-- A file is reported complete only if `gsutil` exits with status 0 and
-  the local size matches the resolved size.
+- A file is reported complete only if `gcloud` exits with status 0, the
+  file is present under its final name, and its size matches the resolved
+  size.
 
 ## Consequences
 
@@ -70,11 +78,13 @@ This has not been tried on an AnVIL machine or a requester-pays bucket.
   already sent.
 - Files land on the machine running R. On AnVIL they use its disk, and
   still have to be copied to a bucket to outlive it.
-- Tests can put a stand-in `gsutil` on the `PATH`, as the ADR 0007 tests
+- Tests can put a stand-in `gcloud` on the `PATH`, as the ADR 0007 tests
   do, to cover slow, failing and cancelled transfers without a network.
 
 ## Open
 
+- How to show progress within a file, given that its size is misleading.
+  Counting finished files is the fallback.
 - Whether a transfer should survive the browser window closing. Stopping
   is safer for cost; continuing is kinder to long transfers.
 - The size threshold for typed confirmation.

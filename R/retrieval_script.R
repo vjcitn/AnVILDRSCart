@@ -18,7 +18,7 @@
     commands <- ifelse(
         has_gs,
         sprintf(
-            "gsutil -u \"$BILLING_PROJECT\" cp %s %s",
+            "gcloud storage cp --billing-project=\"$BILLING_PROJECT\" %s %s",
             shQuote(sprintf("gs://%s/%s", df$bucket, df$gsName)), dest
         ),
         sprintf("curl -fL -o %s %s", dest, shQuote(df$accessUrl))

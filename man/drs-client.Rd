@@ -69,10 +69,10 @@ method does not already embed an inline \code{access_url}.
 \code{billingProject}. The last three are only populated for
 \code{backend = "anvil"}: \code{bucket}/\code{gsName} are the GCS bucket and object
 path underlying \code{drs_hub()}'s signed \code{accessUrl} (usable with
-\verb{gsutil cp}, e.g. for large/requester-pays objects where a plain
+\verb{gcloud storage cp}, e.g. for large/requester-pays objects where a plain
 signed-URL fetch is impractical), and \code{billingProject} is the
 current workspace's billing project (\code{AnVILGCP::avworkspace_namespace()}),
-required as \code{gsutil}'s \code{-u}/payer argument for requester-pays
+required as the \code{--billing-project} argument for requester-pays
 buckets. They are \code{NA} for \code{backend = "starterkit"}, which has no
 GCS bucket of its own.
 }
