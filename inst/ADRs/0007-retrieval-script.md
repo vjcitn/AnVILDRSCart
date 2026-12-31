@@ -7,8 +7,9 @@ Accepted (2026-12-31). Implemented and confirmed working in an AnVIL workspace.
 Amended (2026-12-31): the script now uses `gcloud storage cp
 --billing-project` in place of `gsutil -u ... cp`. Google has announced
 that `gsutil` will leave the default Google Cloud CLI installation after
-March 2027. The `gsutil` script was confirmed in the 1000 Genomes and HPRC
-workspaces; the `gcloud storage` script awaits trial on AnVIL.
+March 2027. The `gsutil` script was confirmed
+in the 1000 Genomes and HPRC workspaces, and the `gcloud storage` script
+has since been confirmed on AnVIL.
 
 ## Context
 
