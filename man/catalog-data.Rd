@@ -16,15 +16,14 @@ The \code{anvil} catalog is normally the current Terra/AnVIL workspace's
 own \code{anvil_file} data table (\code{AnVILGCP::avtable("anvil_file")}'s
 \code{pfb:drs_uri}/\code{pfb:file_name}/\code{pfb:file_size} columns, as surfaced
 by \code{AnVIL::avtables()}); the hardcoded URIs here (the same examples
-documented in \code{AnVILGCP::drs_hub()}'s own \verb{@examples}) are only a
-fallback for when no live workspace is reachable (e.g. local
-development).
+documented in \code{AnVILGCP::drs_hub()}'s own \verb{@examples}) are only for
+local development, when there is no workspace.
 
-\code{.anvil_catalog()} returns the live workspace's
-\code{anvil_file} table when a Terra/AnVIL workspace is reachable: the
-core columns \code{uri}/\code{name}/\code{size}, then every other column of the
-table under its original name (ADR 0006). It falls back to
-\code{.ANVIL_SEED_CATALOG} otherwise (no \code{AnVILGCP}, no workspace
-namespace, or the table pull itself fails).
+\code{.anvil_catalog()} returns the current workspace's
+\code{anvil_file} table: the core columns \code{uri}/\code{name}/\code{size}, then every
+other column of the table under its original name (ADR 0006). If that
+table cannot be used, the result has no rows. \code{.ANVIL_SEED_CATALOG} is
+returned only when there is no current workspace. In both cases the
+\code{"notice"} attribute holds an explanation, which the Catalog tab shows.
 }
 \keyword{internal}

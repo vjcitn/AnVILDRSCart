@@ -22,6 +22,7 @@ NULL
 mod_catalog_ui <- function(id) {
     ns <- shiny::NS(id)
     shiny::tagList(
+        shiny::uiOutput(ns("notice")),
         DT::DTOutput(ns("catalog_table")),
         shiny::uiOutput(ns("selected_panel"))
     )
@@ -65,6 +66,13 @@ mod_catalog_server <- function(id, backend, base_url, on_add_to_cart,
             cat_df$name <- vapply(objs, function(o) if (is.null(o)) NA_character_ else o$name, character(1))
             cat_df$.obj <- objs
             cat_df
+        })
+
+        output$notice <- shiny::renderUI({
+            notice <- attr(catalog(), "notice")
+            if (!is.null(notice)) {
+                shiny::div(class = "alert alert-warning", notice)
+            }
         })
 
         output$catalog_table <- DT::renderDT({

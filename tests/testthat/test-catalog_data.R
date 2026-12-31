@@ -1,23 +1,25 @@
-# Tests for .anvil_catalog()'s live-workspace pull and its fallback to
-# .ANVIL_SEED_CATALOG when no workspace is reachable.
+# Tests for .anvil_catalog()'s live-workspace pull, and for what it gives
+# when there is no workspace or no usable table.
 
-test_that(".anvil_catalog falls back to the seed catalog with no live workspace", {
+test_that(".anvil_catalog gives labelled examples when no workspace is set", {
     skip_if_not_installed("AnVILGCP")
 
     testthat::local_mocked_bindings(
-        avworkspace_namespace = function(...) stop("no workspace"),
+        avworkspace_namespace = function(...) "project-from-gcloud",
+        avworkspace_name = function(...) "",
         .package = "AnVILGCP"
     )
 
     cat_df <- .anvil_catalog()
-    expect_identical(cat_df, .ANVIL_SEED_CATALOG)
+    expect_equal(cat_df$uri, .ANVIL_SEED_CATALOG$uri)
+    expect_match(attr(cat_df, "notice"), "example files only")
 })
 
 test_that(".anvil_catalog transforms a live avtable('anvil_file') pull", {
     skip_if_not_installed("AnVILGCP")
 
     testthat::local_mocked_bindings(
-        avworkspace_namespace = function(...) "mocked-billing-project",
+        avworkspace_name = function(...) "mocked-workspace",
         avtable = function(table, ...) {
             testthat::expect_equal(table, "anvil_file")
             data.frame(
@@ -35,6 +37,7 @@ test_that(".anvil_catalog transforms a live avtable('anvil_file') pull", {
 
     cat_df <- .anvil_catalog()
     expect_equal(cat_df$uri, c("drs://drs.anv0:v2_a", "drs://drs.anv0:v2_b"))
+    expect_null(attr(cat_df, "notice"))
     expect_equal(cat_df$name, c("sample1.bam", "sample2.bam"))
     expect_equal(cat_df$size, c(1000, 2000))
     expect_equal(
@@ -45,15 +48,38 @@ test_that(".anvil_catalog transforms a live avtable('anvil_file') pull", {
     )
 })
 
-test_that(".anvil_catalog falls back when the live table pull fails", {
+test_that(".anvil_catalog is empty and explains an unusable table", {
     skip_if_not_installed("AnVILGCP")
 
-    testthat::local_mocked_bindings(
-        avworkspace_namespace = function(...) "mocked-billing-project",
-        avtable = function(table, ...) stop("table not found"),
-        .package = "AnVILGCP"
+    notice_for <- function(avtable) {
+        testthat::local_mocked_bindings(
+            avworkspace_name = function(...) "mocked-workspace",
+            avtable = avtable, .package = "AnVILGCP"
+        )
+        cat_df <- .anvil_catalog()
+        expect_equal(nrow(cat_df), 0)
+        expect_named(cat_df, c("uri", "name", "size"))
+        attr(cat_df, "notice")
+    }
+    expect_match(notice_for(function(...) stop("does not exist")), "does not exist")
+    expect_match(notice_for(function(...) data.frame(x = 1)), "no 'pfb:drs_uri'")
+    expect_match(
+        notice_for(function(...) data.frame(`pfb:drs_uri` = character(), check.names = FALSE)),
+        "is empty"
     )
+})
 
-    cat_df <- .anvil_catalog()
-    expect_identical(cat_df, .ANVIL_SEED_CATALOG)
+test_that("run_cart_app needs a workspace unless local", {
+    skip_if_not_installed("AnVILGCP")
+    old <- AnVILGCP::avworkspace_name(warn = FALSE)
+    withr::defer(AnVILGCP::avworkspace_name(old))
+    withr::local_envvar(WORKSPACE_NAME = "")
+    AnVILGCP::avworkspace_name(NA, warn = FALSE)
+
+    expect_error(run_cart_app(), "WORKSPACE_NAME is empty")
+    expect_s3_class(run_cart_app(local = TRUE), "shiny.appobj")
+
+    # noticed even though AnVILGCP has remembered the empty name
+    withr::local_envvar(WORKSPACE_NAME = "my-workspace")
+    expect_s3_class(run_cart_app(), "shiny.appobj")
 })

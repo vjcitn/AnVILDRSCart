@@ -33,6 +33,12 @@ Launch the app with:
 AnVILDRSCart::run_cart_app()
 ```
 
+The app does not start unless there is a current AnVIL workspace. If
+`WORKSPACE_NAME` is not set, choose one first with
+`AnVILGCP::avworkspace("namespace/name")`. For local development without
+a workspace, use `run_cart_app(local = TRUE)`; the "anvil" source then
+shows a few example files, labelled as such.
+
 Run this from RStudio (so it opens in the Viewer pane), not by launching
 an external browser against it. The "Download manifest (CSV)" button on
 the Checkout tab is a standard `shiny::downloadHandler()`; on at least
@@ -55,9 +61,8 @@ On a real AnVIL workspace, the "anvil" catalog source is populated from
 the current workspace's own `anvil_file` data table
 (`AnVILGCP::avtable("anvil_file")`'s `pfb:drs_uri`/`pfb:file_name`/
 `pfb:file_size` columns -- the same table `AnVIL::avtables()` lists),
-falling back to a few hardcoded example `drs://` URIs when no workspace
-is reachable (e.g. local development). The Columns tab lists every
-column of that table; checking one (reference assembly, data modality,
+and if that table cannot be used the Catalog tab says why. The Columns
+tab lists every column of that table; checking one (reference assembly, data modality,
 file format, ...) adds it to the Catalog table.
 
 After "Resolve cart", the Checkout tab shows a bash retrieval script for
@@ -69,6 +74,10 @@ bill another project, set `BILLING_PROJECT` when running it:
 ```sh
 BILLING_PROJECT=my-project bash drs_cart_retrieve.sh
 ```
+
+To find DRS references in a workspace's other tables, use
+`survey_tables()`. It counts the `drs://`, `gs://` and `s3://` values in
+each column.
 
 ## Reading a region without copying the file
 

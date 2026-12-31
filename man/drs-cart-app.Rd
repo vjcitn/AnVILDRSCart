@@ -5,7 +5,14 @@
 \alias{run_cart_app}
 \title{DRS shopping-cart Shiny application}
 \usage{
-run_cart_app()
+run_cart_app(local = FALSE)
+}
+\arguments{
+\item{local}{\code{logical(1)}. By default the app does not start unless there
+is a current AnVIL workspace, that is, \code{WORKSPACE_NAME} is set or
+\code{AnVILGCP::avworkspace_name()} has been given a name. Use
+\code{local = TRUE} to run without one, for development against the Docker
+or mock server.}
 }
 \value{
 \code{run_cart_app()} launches the app with \code{\link[shiny:runApp]{shiny::runApp()}} and
@@ -32,6 +39,6 @@ the app; only the \code{base_url} differs.
 }
 \examples{
 if (interactive()) {
-    run_cart_app()
+    run_cart_app(local = TRUE)
 }
 }

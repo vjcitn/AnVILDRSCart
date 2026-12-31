@@ -19,15 +19,29 @@
 #'   - `"anvil"`: `AnVILGCP::drs_hub()`, gated behind
 #'     `GCPtools::gcloud_exists()`.
 #'
+#' @param local `logical(1)`. By default the app does not start unless there
+#'   is a current AnVIL workspace, that is, `WORKSPACE_NAME` is set or
+#'   `AnVILGCP::avworkspace_name()` has been given a name. Use
+#'   `local = TRUE` to run without one, for development against the Docker
+#'   or mock server.
+#'
 #' @return `run_cart_app()` launches the app with [shiny::runApp()] and
 #'   does not return until the app is stopped.
 #'
 #' @examples
 #' if (interactive()) {
-#'     run_cart_app()
+#'     run_cart_app(local = TRUE)
 #' }
 #' @export
-run_cart_app <- function() {
+run_cart_app <- function(local = FALSE) {
+    if (!isTRUE(local) && !nzchar(.workspace_name())) {
+        stop(
+            "run_cart_app: no AnVIL workspace is set (WORKSPACE_NAME is empty).\n",
+            "  Set one with AnVILGCP::avworkspace(\"namespace/name\"), or use\n",
+            "  run_cart_app(local = TRUE) to run without a workspace.",
+            call. = FALSE
+        )
+    }
     shiny::shinyApp(ui = .drs_cart_ui(), server = .drs_cart_server)
 }
 

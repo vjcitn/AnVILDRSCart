@@ -4,6 +4,12 @@
 
 Accepted (2026-12-31). Implemented and confirmed working in an AnVIL workspace.
 
+Amended (2026-12-31): example files are no longer shown in place of a
+workspace's own. `run_cart_app()` does not start without a current
+workspace unless called with `local = TRUE`, and an unusable `anvil_file`
+table gives an empty catalog with an explanation. `survey_tables()` was
+added to help with the open question below.
+
 ## Context
 
 ADR 0004 planned a small seed catalog. In AnVIL the catalog is now the

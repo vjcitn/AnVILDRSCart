@@ -10,6 +10,7 @@ export(drs_resolve_access)
 export(run_cart_app)
 export(start_mock_drs_server)
 export(stop_mock_drs_server)
+export(survey_tables)
 importFrom(httr,
   GET,
   content,

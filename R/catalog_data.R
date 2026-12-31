@@ -10,9 +10,8 @@
 #'   own `anvil_file` data table (`AnVILGCP::avtable("anvil_file")`'s
 #'   `pfb:drs_uri`/`pfb:file_name`/`pfb:file_size` columns, as surfaced
 #'   by `AnVIL::avtables()`); the hardcoded URIs here (the same examples
-#'   documented in `AnVILGCP::drs_hub()`'s own `@examples`) are only a
-#'   fallback for when no live workspace is reachable (e.g. local
-#'   development).
+#'   documented in `AnVILGCP::drs_hub()`'s own `@examples`) are only for
+#'   local development, when there is no workspace.
 #'
 #' @keywords internal
 NULL
@@ -40,29 +39,54 @@ NULL
     stringsAsFactors = FALSE
 )
 
-.anvil_workspace_available <- function() {
-    requireNamespace("AnVILGCP", quietly = TRUE) &&
-        isTRUE(tryCatch(
-            nzchar(AnVILGCP::avworkspace_namespace()),
-            error = function(e) FALSE
-        ))
+# "" when there is no current workspace. The namespace is no guide to this:
+# AnVILGCP falls back to the gcloud project for it.
+.workspace_name <- function() {
+    if (!requireNamespace("AnVILGCP", quietly = TRUE)) {
+        return("")
+    }
+    tryCatch({
+        name <- AnVILGCP::avworkspace_name(warn = FALSE)
+        if (!nzchar(name)) {
+            # AnVILGCP remembers an empty name; NA makes it read
+            # WORKSPACE_NAME again, in case it has been set since
+            name <- AnVILGCP::avworkspace_name(NA, warn = FALSE)
+        }
+        name
+    }, error = function(e) "")
 }
 
 #' @rdname catalog-data
 #'
-#' @description `.anvil_catalog()` returns the live workspace's
-#'   `anvil_file` table when a Terra/AnVIL workspace is reachable: the
-#'   core columns `uri`/`name`/`size`, then every other column of the
-#'   table under its original name (ADR 0006). It falls back to
-#'   `.ANVIL_SEED_CATALOG` otherwise (no `AnVILGCP`, no workspace
-#'   namespace, or the table pull itself fails).
+#' @description `.anvil_catalog()` returns the current workspace's
+#'   `anvil_file` table: the core columns `uri`/`name`/`size`, then every
+#'   other column of the table under its original name (ADR 0006). If that
+#'   table cannot be used, the result has no rows. `.ANVIL_SEED_CATALOG` is
+#'   returned only when there is no current workspace. In both cases the
+#'   `"notice"` attribute holds an explanation, which the Catalog tab shows.
 .anvil_catalog <- function() {
-    if (!.anvil_workspace_available()) {
-        return(.ANVIL_SEED_CATALOG)
+    if (!nzchar(.workspace_name())) {
+        return(structure(
+            .ANVIL_SEED_CATALOG,
+            notice = "No workspace is set. These are example files only."
+        ))
     }
-    tbl <- tryCatch(AnVILGCP::avtable("anvil_file"), error = function(e) NULL)
-    if (is.null(tbl) || !NROW(tbl) || !"pfb:drs_uri" %in% names(tbl)) {
-        return(.ANVIL_SEED_CATALOG)
+    tbl <- tryCatch(AnVILGCP::avtable("anvil_file"), error = identity)
+    problem <- if (inherits(tbl, "error")) {
+        paste0("could not be read (", trimws(conditionMessage(tbl)), ").")
+    } else if (!"pfb:drs_uri" %in% names(tbl)) {
+        "has no 'pfb:drs_uri' column."
+    } else if (!NROW(tbl)) {
+        "is empty."
+    }
+    if (!is.null(problem)) {
+        return(structure(
+            .ANVIL_SEED_CATALOG[0L, ],
+            notice = paste(
+                "No files to show: this workspace's 'anvil_file' table", problem,
+                "Run survey_tables() to look for DRS references in its other tables."
+            )
+        ))
     }
     core <- data.frame(
         uri = tbl[["pfb:drs_uri"]],
