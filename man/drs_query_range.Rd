@@ -51,9 +51,31 @@ apply \code{GenomicRanges::reduce()} first if the ranges overlap.
 Data read this way may still be billed, in proportion to its volume.
 }
 \examples{
-if (interactive()) {
-    drs_query_range(
-        "drs://...", "drs://...", "chr20:10000000-10001000"
-    )
+# Runs only in an interactive session in an AnVIL workspace whose
+# 'anvil_file' table lists tabix-indexed VCF files, such as the 1000
+# Genomes workspace. The data read may be billed to the workspace.
+in_workspace <- interactive() &&
+    requireNamespace("AnVILGCP", quietly = TRUE) &&
+    requireNamespace("GCPtools", quietly = TRUE) &&
+    requireNamespace("VariantAnnotation", quietly = TRUE) &&
+    GCPtools::gcloud_exists() &&
+    isTRUE(tryCatch(
+        "anvil_file" \%in\% AnVILGCP::avtables()$table,
+        error = function(e) FALSE
+    ))
+if (in_workspace) {
+    files <- AnVILGCP::avtable("anvil_file")
+    name <- files[["pfb:file_name"]]
+    uri <- files[["pfb:drs_uri"]]
+    # pair each VCF with its index, any chr22 files first
+    index <- match(paste0(name, ".tbi"), name)
+    vcfs <- which(grepl("\\\\.vcf\\\\.gz$", name) & !is.na(index))
+    vcfs <- vcfs[order(!grepl("chr22", name[vcfs]))]
+    if (length(vcfs)) {
+        i <- vcfs[1]
+        drs_query_range(
+            uri[i], uri[index[i]], "chr22:20000000-20010000"
+        )
+    }
 }
 }

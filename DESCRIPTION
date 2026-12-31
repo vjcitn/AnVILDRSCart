@@ -1,6 +1,6 @@
 Package: AnVILDRSCart
 Title: A DRS Shopping Cart for AnVIL and GA4GH Starter Kit DRS Servers
-Version: 0.0.3
+Version: 0.0.4
 Authors@R: person("Vince", "Carey", , "stvjc@channing.harvard.edu", c("aut", "cre"))
 Description: Provides a backend-agnostic client for the GA4GH Data Repository
   Service (DRS) protocol, resolving object metadata and access URLs against

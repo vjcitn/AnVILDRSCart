@@ -2,8 +2,9 @@
 
 ## Status
 
-Proposed (2026-12-31). `drs_query_range()` is implemented for BAM and VCF;
-awaiting trial in an AnVIL workspace. CRAM and app support are not started.
+Proposed (2026-12-31). `drs_query_range()` is implemented for BAM and VCF,
+and confirmed for VCF in an AnVIL workspace. CRAM and app support are not
+started.
 
 ## Context
 
@@ -26,7 +27,11 @@ A public 318 MB indexed BAM was queried for a 1 kb region of chromosome
 `drs_query_range()` itself was then run on that BAM and on a public 1000
 Genomes VCF, with DRS resolution simulated; each query took 3 to 5 seconds.
 
-Real signed URLs and CRAM have not been tried.
+In the AnVIL 1000 Genomes workspace, with real signed URLs from
+`drs_hub()`, a 10 kb region of chromosome 22 was read from a
+tabix-indexed VCF: 271 variants in 3202 samples. That workspace appears to
+have no BAM files, so BAM has not been tried with signed URLs, nor has
+CRAM.
 
 ## Decision
 
