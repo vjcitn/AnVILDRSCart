@@ -48,6 +48,9 @@ Donor, biosample, activity and sequencing metadata live in other
 workspace tables. A flexible cart builder would filter on those and
 arrive at a set of files. Still to be settled:
 
+- which tables, other than `anvil_file`, can be relied on to hold DRS
+  references. This has to be inferred from each workspace's own tables,
+  so workspaces need surveying first;
 - which columns link each table to `anvil_file`, and whether those links
   are consistent across AnVIL workspaces;
 - how one-to-many links (one donor, many files) are displayed;

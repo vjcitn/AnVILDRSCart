@@ -16,6 +16,8 @@ numbered ADRs in [`inst/ADRs/`](inst/ADRs/README.md):
 5. [In-process plumber mock DRS server](inst/ADRs/0005-mock-plumber-server.md)
 6. [AnVIL catalog metadata and column selection](inst/ADRs/0006-anvil-catalog-columns.md)
 7. [Signed URLs and the retrieval script](inst/ADRs/0007-retrieval-script.md)
+8. [Transfer support, verification, and interruption](inst/ADRs/0008-transfer-support.md) (proposed)
+9. [Ranged query support](inst/ADRs/0009-ranged-queries.md) (proposed)
 
 ## Status
 
