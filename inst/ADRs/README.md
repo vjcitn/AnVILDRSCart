@@ -11,5 +11,5 @@ conditions under which it should be considered successful (or revisited).
 | [0003](0003-testing-strategy.md) | Testing strategy: live container + mocked AnVIL | Accepted |
 | [0004](0004-shiny-cart-architecture.md) | Shiny shopping-cart application (M2) | Accepted |
 | [0005](0005-mock-plumber-server.md) | In-process plumber mock DRS server | Accepted |
-| [0006](0006-anvil-catalog-columns.md) | AnVIL catalog metadata and column selection | Proposed |
-| [0007](0007-retrieval-script.md) | Signed URLs and the retrieval script | Proposed |
+| [0006](0006-anvil-catalog-columns.md) | AnVIL catalog metadata and column selection | Accepted |
+| [0007](0007-retrieval-script.md) | Signed URLs and the retrieval script | Accepted |

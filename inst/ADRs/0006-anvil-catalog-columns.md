@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed (2026-12-31). Implemented; awaiting trial in an AnVIL workspace.
+Accepted (2026-12-31). Implemented and confirmed working in an AnVIL workspace.
 
 ## Context
 
