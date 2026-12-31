@@ -64,6 +64,20 @@ arrive at a set of files. Still to be settled:
 - adding many rows to the cart at once, which the single-row selection
   does not allow.
 
+First survey (2026-12-31, a Human Pangenome Reference Consortium
+workspace): `survey_tables()` ran to completion and found DRS references
+outside `anvil_file`. For example, `assembly_annotation` has 47 rows,
+and its `pfb:pat_repeat_masker`, `pfb:pat_hg38_cat_genes` and
+`pfb:pat_asat` columns hold references in 47, 44 and 47 of them. It also
+raised two points:
+
+- The survey is slow, probably unavoidably, since it reads every table
+  in full. Its result may be worth caching, and how the app should use
+  it is undecided.
+- References in other tables may all be redundant with `anvil_file`.
+  This has not been checked; comparing the sets of URIs would settle it.
+  If so, other tables matter for choosing files, not for finding them.
+
 This needs its own ADR. Keeping the full `anvil_file` table, including
 its id columns, is the groundwork for it.
 
