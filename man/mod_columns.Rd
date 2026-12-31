@@ -24,7 +24,7 @@ the checked columns.
 \description{
 Checkbox group listing every column of the anvil catalog
 (see \code{.anvil_catalog()} in \code{catalog-data}); the checked columns are
-the ones \code{\link[=mod_catalog_server]{mod_catalog_server()}} displays (ADR 0006). The starterkit
+the ones \code{mod_catalog_server()} displays (ADR 0006). The starterkit
 catalog has a fixed display, so the picker does not affect it.
 }
 \keyword{internal}

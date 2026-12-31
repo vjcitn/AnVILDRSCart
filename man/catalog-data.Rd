@@ -23,8 +23,8 @@ development).
 \code{.anvil_catalog()} returns the live workspace's
 \code{anvil_file} table when a Terra/AnVIL workspace is reachable: the
 core columns \code{uri}/\code{name}/\code{size}, then every other column of the
-table under its original name (ADR 0006). It falls back to \code{.ANVIL_SEED_CATALOG}
-otherwise (no \code{AnVILGCP}, no workspace namespace, or the table pull
-itself fails).
+table under its original name (ADR 0006). It falls back to
+\code{.ANVIL_SEED_CATALOG} otherwise (no \code{AnVILGCP}, no workspace
+namespace, or the table pull itself fails).
 }
 \keyword{internal}

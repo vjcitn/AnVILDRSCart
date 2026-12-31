@@ -1,6 +1,6 @@
 Package: AnVILDRSCart
 Title: A DRS Shopping Cart for AnVIL and GA4GH Starter Kit DRS Servers
-Version: 0.0.2
+Version: 0.0.3
 Authors@R: person("Vince", "Carey", , "stvjc@channing.harvard.edu", c("aut", "cre"))
 Description: Provides a backend-agnostic client for the GA4GH Data Repository
   Service (DRS) protocol, resolving object metadata and access URLs against
@@ -24,13 +24,18 @@ Suggests:
   AnVILGCP,
   callr,
   GCPtools,
+  GenomicAlignments,
+  GenomicRanges,
   plumber,
+  Rsamtools,
   testthat (>= 3.0.0),
+  VariantAnnotation,
   withr
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 Collate:
   'drs_client.R'
+  'query_range.R'
   'mock_server.R'
   'catalog_data.R'
   'mod_bundle_picker.R'

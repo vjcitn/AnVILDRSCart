@@ -2,7 +2,8 @@
 
 ## Status
 
-Proposed (2026-12-31). Not implemented.
+Proposed (2026-12-31). `drs_query_range()` is implemented for BAM and VCF;
+awaiting trial in an AnVIL workspace. CRAM and app support are not started.
 
 ## Context
 
@@ -22,17 +23,23 @@ A public 318 MB indexed BAM was queried for a 1 kb region of chromosome
 - With a remote index, the index file was saved into the working
   directory without being asked for.
 
-Real signed URLs, CRAM and VCF have not been tried.
+`drs_query_range()` itself was then run on that BAM and on a public 1000
+Genomes VCF, with DRS resolution simulated; each query took 3 to 5 seconds.
+
+Real signed URLs and CRAM have not been tried.
 
 ## Decision
 
 - Provide an exported function, usable without the app:
 
   ```r
-  drs_query_range(uri, index_uri, ranges, backend = "anvil", ...)
+  drs_query_range(uri, index_uri, ranges, backend = "anvil",
+    base_url = NULL, ...)
   ```
 
-  `uri` and `index_uri` are DRS URIs, and `ranges` is a `GRanges`.
+  `uri` and `index_uri` are DRS URIs, and `ranges` is a `GRanges` or text
+  such as `"chr20:1-1000"`. Other arguments go to `ScanBamParam()` or
+  `ScanVcfParam()`.
 - **The index is resolved separately.** A signature covers one object, so
   adding `.bai` to a signed data URL does not give a valid index URL.
 - **Resolve at the time of the query,** since signed URLs expire.
@@ -44,6 +51,10 @@ Real signed URLs, CRAM and VCF have not been tried.
   also needs a matching reference genome.
 - Check sequence names against the file header, and fail with a message
   showing both styles when they do not match (`20` and `chr20`).
+- Check that the index is named like one before downloading it, so that
+  a data file given by mistake is not fetched whole.
+- Leave access URLs out of the function's error messages, since a signed
+  URL grants access to the data.
 - `Rsamtools`, `GenomicAlignments`, `GenomicRanges` and
   `VariantAnnotation` go in Suggests, so the cart stays light to install.
 
@@ -73,5 +84,5 @@ App support comes later, once the function has proved itself.
 - A region of a BAM in an AnVIL workspace is returned from its DRS URI
   without the BAM being copied.
 - The result equals the same query on a full local copy.
-- A missing index, an expired URL and mismatched sequence names each give
-  a distinct, readable error.
+- A missing index, an unreadable data URL and mismatched sequence names
+  each give a distinct, readable error.

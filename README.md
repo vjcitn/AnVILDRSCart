@@ -70,6 +70,18 @@ bill another project, set `BILLING_PROJECT` when running it:
 BILLING_PROJECT=my-project bash drs_cart_retrieve.sh
 ```
 
+## Reading a region without copying the file
+
+`drs_query_range()` reads genomic ranges from an indexed BAM or VCF file
+over HTTPS, given the DRS URIs of the file and of its index:
+
+```r
+drs_query_range(bam_uri, bai_uri, "chr20:10000000-10001000")
+```
+
+It needs `GenomicRanges`, `Rsamtools`, and `GenomicAlignments` (BAM) or
+`VariantAnnotation` (VCF). CRAM is not supported yet.
+
 ## Development
 
 ```r

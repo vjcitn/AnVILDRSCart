@@ -31,7 +31,7 @@ when "Add to cart" is clicked.}
 \item{anvil_catalog}{\code{reactive} returning the anvil catalog data.frame.}
 
 \item{columns}{\code{reactive} returning the names of the anvil catalog
-columns to display, as from \code{\link[=mod_columns_server]{mod_columns_server()}}.}
+columns to display, as from \code{mod_columns_server()}.}
 }
 \description{
 Renders the seed catalog for the current backend as a
