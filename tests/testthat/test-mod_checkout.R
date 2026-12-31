@@ -63,11 +63,12 @@ test_that("mod_checkout's url_text placeholder shows before resolving", {
         ),
         {
             expect_match(output$url_text, "Resolve cart")
+            expect_match(output$script_text, "Resolve cart")
         }
     )
 })
 
-test_that("mod_checkout's url_text includes a gsutil line for anvil items", {
+test_that("mod_checkout's script holds the gsutil command for anvil items", {
     skip_if_not_installed("AnVILGCP")
 
     testthat::local_mocked_bindings(
@@ -103,9 +104,15 @@ test_that("mod_checkout's url_text includes a gsutil line for anvil items", {
             expect_equal(df$bucket, "mocked-bucket")
 
             expect_match(
-                output$url_text,
-                "gsutil -u mocked-billing-project cp gs://mocked-bucket/path/to/anvil-file.bam .",
+                output$script_text,
+                "cp 'gs://mocked-bucket/path/to/anvil-file.bam' './anvil-file.bam'",
                 fixed = TRUE
+            )
+            expect_match(output$script_text, "mocked-billing-project", fixed = TRUE)
+            expect_no_match(output$url_text, "gsutil")
+            expect_equal(
+                readLines(output$download_script),
+                strsplit(output$script_text, "\n")[[1]]
             )
         }
     )

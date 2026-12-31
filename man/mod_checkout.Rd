@@ -27,8 +27,9 @@ branches on backend). Renders the resolved access URLs as clickable
 links, as selectable plain text (for environments such as AnVIL's
 kiosk-mode browser where a \code{downloadHandler()} file download isn't
 deliverable to the user at all), and offers a CSV manifest download
-for batch \code{wget}/\code{curl}-style fetching where downloads do work. For
-anvil items, also includes a ready-to-run \verb{gsutil -u <billing project> cp gs://<bucket>/<name> .} line, usable instead of the
-signed \code{accessUrl} (e.g. for requester-pays buckets).
+for batch \code{wget}/\code{curl}-style fetching where downloads do work. The
+commands that fetch the whole cart are presented separately, as a
+bash retrieval script shown on the page and offered as a download
+(ADR 0007).
 }
 \keyword{internal}

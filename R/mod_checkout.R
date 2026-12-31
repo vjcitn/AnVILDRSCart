@@ -10,10 +10,10 @@
 #'   links, as selectable plain text (for environments such as AnVIL's
 #'   kiosk-mode browser where a `downloadHandler()` file download isn't
 #'   deliverable to the user at all), and offers a CSV manifest download
-#'   for batch `wget`/`curl`-style fetching where downloads do work. For
-#'   anvil items, also includes a ready-to-run `gsutil -u <billing
-#'   project> cp gs://<bucket>/<name> .` line, usable instead of the
-#'   signed `accessUrl` (e.g. for requester-pays buckets).
+#'   for batch `wget`/`curl`-style fetching where downloads do work. The
+#'   commands that fetch the whole cart are presented separately, as a
+#'   bash retrieval script shown on the page and offered as a download
+#'   (ADR 0007).
 #'
 #' @keywords internal
 NULL
@@ -25,7 +25,10 @@ mod_checkout_ui <- function(id) {
         shiny::actionButton(ns("resolve"), "Resolve cart", class = "btn-primary"),
         DT::DTOutput(ns("resolved_table")),
         shiny::downloadButton(ns("download_manifest"), "Download manifest (CSV)"),
-        shiny::tags$h5("Access URLs (select and copy for local use)"),
+        shiny::downloadButton(ns("download_script"), "Download retrieval script"),
+        shiny::tags$h5("Retrieval script"),
+        shiny::verbatimTextOutput(ns("script_text")),
+        shiny::tags$h5("Access URLs (signed URLs expire)"),
         shiny::verbatimTextOutput(ns("url_text"))
     )
 }
@@ -92,6 +95,21 @@ mod_checkout_server <- function(id, cart_items, backend, base_url) {
             }
         )
 
+        output$download_script <- shiny::downloadHandler(
+            filename = function() "drs_cart_retrieve.sh",
+            content = function(file) {
+                writeLines(.retrieval_script(resolved()), file)
+            }
+        )
+
+        output$script_text <- shiny::renderText({
+            df <- resolved()
+            if (!nrow(df)) {
+                return("(click \"Resolve cart\" to generate the script)")
+            }
+            paste(.retrieval_script(df), collapse = "\n")
+        })
+
         output$url_text <- shiny::renderText({
             df <- resolved()
             if (!nrow(df)) {
@@ -99,22 +117,7 @@ mod_checkout_server <- function(id, cart_items, backend, base_url) {
             }
             label <- ifelse(is.na(df$name) | !nzchar(df$name), df$id, df$name)
             url <- ifelse(is.na(df$accessUrl), "(resolution failed)", df$accessUrl)
-            lines <- sprintf("%s\t%s", label, url)
-
-            has_gs <- !is.na(df$bucket) & nzchar(df$bucket) &
-                !is.na(df$gsName) & nzchar(df$gsName)
-            if (any(has_gs)) {
-                project <- ifelse(
-                    is.na(df$billingProject) | !nzchar(df$billingProject),
-                    "<billing-project>", df$billingProject
-                )
-                gs_line <- sprintf(
-                    "\tgsutil -u %s cp gs://%s/%s .", project, df$bucket, df$gsName
-                )
-                lines <- ifelse(has_gs, paste0(lines, gs_line), lines)
-            }
-
-            paste(lines, collapse = "\n")
+            paste(sprintf("%s\t%s", label, url), collapse = "\n")
         })
 
         invisible(NULL)

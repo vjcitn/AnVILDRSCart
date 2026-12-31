@@ -14,6 +14,8 @@ numbered ADRs in [`inst/ADRs/`](inst/ADRs/README.md):
 3. [Testing strategy: live container + mocked AnVIL](inst/ADRs/0003-testing-strategy.md)
 4. [Shiny shopping-cart application](inst/ADRs/0004-shiny-cart-architecture.md)
 5. [In-process plumber mock DRS server](inst/ADRs/0005-mock-plumber-server.md)
+6. [AnVIL catalog metadata and column selection](inst/ADRs/0006-anvil-catalog-columns.md)
+7. [Signed URLs and the retrieval script](inst/ADRs/0007-retrieval-script.md)
 
 ## Status
 
@@ -52,15 +54,19 @@ the current workspace's own `anvil_file` data table
 (`AnVILGCP::avtable("anvil_file")`'s `pfb:drs_uri`/`pfb:file_name`/
 `pfb:file_size` columns -- the same table `AnVIL::avtables()` lists),
 falling back to a few hardcoded example `drs://` URIs when no workspace
-is reachable (e.g. local development). Each anvil item's resolved
-access URL comes from `AnVILGCP::drs_hub()` as a signed URL, but the
-Checkout tab's plain-text panel also includes the underlying GCS
-`bucket`/object path as a ready-to-run `gsutil -u <billing project> cp
-gs://<bucket>/<name> .` line -- the billing project is read
-automatically from the current workspace
-(`AnVILGCP::avworkspace_namespace()`) -- for cases (e.g. large files or
-requester-pays buckets) where `gsutil cp` is preferable to fetching the
-signed URL directly.
+is reachable (e.g. local development). The Columns tab lists every
+column of that table; checking one (reference assembly, data modality,
+file format, ...) adds it to the Catalog table.
+
+After "Resolve cart", the Checkout tab shows a bash retrieval script for
+the whole cart, separate from the signed access URLs, and offers it as a
+download. AnVIL items are fetched with `gsutil -u`, billed to the
+current workspace's project (`AnVILGCP::avworkspace_namespace()`). To
+bill another project, set `BILLING_PROJECT` when running it:
+
+```sh
+BILLING_PROJECT=my-project bash drs_cart_retrieve.sh
+```
 
 ## Development
 

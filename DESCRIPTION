@@ -34,8 +34,10 @@ Collate:
   'mock_server.R'
   'catalog_data.R'
   'mod_bundle_picker.R'
+  'mod_columns.R'
   'mod_catalog.R'
   'mod_cart.R'
+  'retrieval_script.R'
   'mod_checkout.R'
   'app.R'
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

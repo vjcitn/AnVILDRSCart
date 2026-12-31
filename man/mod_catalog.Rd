@@ -8,7 +8,14 @@
 \usage{
 mod_catalog_ui(id)
 
-mod_catalog_server(id, backend, base_url, on_add_to_cart)
+mod_catalog_server(
+  id,
+  backend,
+  base_url,
+  on_add_to_cart,
+  anvil_catalog,
+  columns
+)
 }
 \arguments{
 \item{id}{module id.}
@@ -20,6 +27,11 @@ mod_catalog_server(id, backend, base_url, on_add_to_cart)
 \item{on_add_to_cart}{\verb{function(object_or_row)} called with either a
 leaf object (starterkit) or a one-row catalog data.frame (anvil)
 when "Add to cart" is clicked.}
+
+\item{anvil_catalog}{\code{reactive} returning the anvil catalog data.frame.}
+
+\item{columns}{\code{reactive} returning the names of the anvil catalog
+columns to display, as from \code{\link[=mod_columns_server]{mod_columns_server()}}.}
 }
 \description{
 Renders the seed catalog for the current backend as a

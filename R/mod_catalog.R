@@ -35,7 +35,11 @@ mod_catalog_ui <- function(id) {
 #' @param on_add_to_cart `function(object_or_row)` called with either a
 #'   leaf object (starterkit) or a one-row catalog data.frame (anvil)
 #'   when "Add to cart" is clicked.
-mod_catalog_server <- function(id, backend, base_url, on_add_to_cart) {
+#' @param anvil_catalog `reactive` returning the anvil catalog data.frame.
+#' @param columns `reactive` returning the names of the anvil catalog
+#'   columns to display, as from `mod_columns_server()`.
+mod_catalog_server <- function(id, backend, base_url, on_add_to_cart,
+    anvil_catalog, columns) {
     shiny::moduleServer(id, function(input, output, session) {
         ns <- session$ns
 
@@ -43,7 +47,7 @@ mod_catalog_server <- function(id, backend, base_url, on_add_to_cart) {
             if (identical(backend(), "starterkit")) {
                 .STARTERKIT_SEED_CATALOG
             } else {
-                .anvil_catalog()
+                anvil_catalog()
             }
         })
 
@@ -72,12 +76,12 @@ mod_catalog_server <- function(id, backend, base_url, on_add_to_cart) {
                     stringsAsFactors = FALSE
                 )
             } else {
-                data.frame(
-                    uri = cat_df$uri, name = cat_df$name, size = cat_df$size,
-                    stringsAsFactors = FALSE
-                )
+                .anvil_display(cat_df, columns())
             }
-            DT::datatable(display_cols, selection = "single", rownames = FALSE)
+            DT::datatable(
+                display_cols, selection = "single", rownames = FALSE,
+                options = list(scrollX = TRUE)
+            )
         })
 
         selected_row <- shiny::reactive({

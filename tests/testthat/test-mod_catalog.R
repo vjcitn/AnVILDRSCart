@@ -23,7 +23,9 @@ test_that("mod_catalog probes the starterkit catalog and adds a leaf row directl
         args = list(
             backend = shiny::reactive("starterkit"),
             base_url = shiny::reactive(base_url),
-            on_add_to_cart = on_add_to_cart
+            on_add_to_cart = on_add_to_cart,
+            anvil_catalog = shiny::reactive(.ANVIL_SEED_CATALOG),
+            columns = shiny::reactive(.DEFAULT_COLUMNS)
         ),
         {
             cat_df <- probed()
@@ -57,7 +59,9 @@ test_that("mod_catalog adds an anvil row directly without probing", {
         args = list(
             backend = shiny::reactive("anvil"),
             base_url = shiny::reactive(NA_character_),
-            on_add_to_cart = on_add_to_cart
+            on_add_to_cart = on_add_to_cart,
+            anvil_catalog = shiny::reactive(.ANVIL_SEED_CATALOG),
+            columns = shiny::reactive(.DEFAULT_COLUMNS)
         ),
         {
             cat_df <- probed()

@@ -74,6 +74,7 @@ run_cart_app <- function() {
             shiny::mainPanel(
                 shiny::tabsetPanel(
                     shiny::tabPanel("Catalog", mod_catalog_ui("catalog")),
+                    shiny::tabPanel("Columns", mod_columns_ui("columns")),
                     shiny::tabPanel("Cart", mod_cart_ui("cart")),
                     shiny::tabPanel("Checkout", mod_checkout_ui("checkout"))
                 )
@@ -128,6 +129,10 @@ run_cart_app <- function() {
         }
     }
 
-    mod_catalog_server("catalog", backend, base_url, on_add_to_cart)
+    anvil_catalog <- shiny::reactive(.anvil_catalog())
+    columns <- mod_columns_server("columns", backend, anvil_catalog)
+    mod_catalog_server(
+        "catalog", backend, base_url, on_add_to_cart, anvil_catalog, columns
+    )
     mod_checkout_server("checkout", cart$items, backend, base_url)
 }
